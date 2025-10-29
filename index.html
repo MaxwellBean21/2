@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEON TAP | Minimal Sci‑Fi Clicker</title>
+  <meta name="description" content="Ultra‑simple sci‑fi clicker. Tap to generate energy. Autosaves. GitHub Pages‑ready.">
+  <meta name="theme-color" content="#08f7fe" />
+  <style>
+    :root{
+      --bg:#06080f;            /* deep space */
+      --panel:#0b0f1d;         /* console panel */
+      --text:#e8f1ff;          /* soft white */
+      --muted:#8aa4c8;         /* muted label */
+      --accent:#08f7fe;        /* neon cyan */
+      --accent2:#f72585;       /* neon magenta */
+      --ring: 0 0 20px rgba(8,247,254,.25), inset 0 0 30px rgba(8,247,254,.08);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(8,247,254,.08), transparent 60%),
+                  radial-gradient(900px 700px at 110% 20%, rgba(247,37,133,.06), transparent 60%),
+                  var(--bg);
+      min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto;
+      overflow-x:hidden;
+    }
+    /* tiny starfield */
+    body::before, body::after{
+      content:""; position:fixed; inset:-10% -10% auto auto; pointer-events:none; z-index:0;
+      background: radial-gradient(1px 1px at 10% 20%, #fff8 40%, transparent 45%),
+                  radial-gradient(1px 1px at 40% 80%, #fff6 40%, transparent 45%),
+                  radial-gradient(1px 1px at 70% 30%, #fff6 40%, transparent 45%),
+                  radial-gradient(1px 1px at 90% 60%, #fff5 40%, transparent 45%);
+      width:130%; height:130%; opacity:.3; transform:translateZ(0);
+      animation: drift 60s linear infinite; filter: blur(.2px);
+    }
+    body::after{ animation-duration: 90s; opacity:.25; }
+    @keyframes drift{to{transform:translate(-5%, -5%)}}
+
+    header{position:sticky; top:0; z-index:5; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, #06080fcc, #06080f00); border-bottom:1px solid #1b2140;}
+    .wrap{max-width:900px; margin:0 auto; padding:16px clamp(12px, 3vw, 22px)}
+
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{width:36px; height:36px; border-radius:10px; background:
+      conic-gradient(from 0deg, var(--accent), var(--accent2), var(--accent)); box-shadow:0 0 24px rgba(8,247,254,.35);}
+    .brand .title{font-weight:800; letter-spacing:.3px}
+    .muted{color:var(--muted)}
+
+    main{z-index:1}
+
+    .panel{
+      background: linear-gradient(180deg, #0a1024, #090f20); border:1px solid #1b2a4d; border-radius:var(--radius);
+      box-shadow: var(--ring); padding:clamp(14px, 3vw, 22px);
+    }
+
+    .stats{display:grid; gap:10px; grid-template-columns: repeat(3, 1fr); margin: 12px 0 18px;}
+    .stat{background:#0a122a; border:1px solid #1b2a4d; border-radius:14px; padding:10px 12px}
+    .k{display:block; font-weight:900; font-size:clamp(24px, 4vw, 34px)}
+    .l{color:var(--muted); font-weight:600; font-size:.9rem}
+
+    .big{
+      display:grid; place-items:center; width:100%; height:clamp(180px, 40vw, 320px);
+      background: radial-gradient(450px 260px at 50% 6%, rgba(8,247,254,.16), transparent 60%), #0b122b;
+      border:1px solid #224; border-radius:24px; box-shadow: inset 0 0 40px rgba(8,247,254,.10), 0 10px 30px #0008;
+      font-weight:900; font-size:clamp(26px, 5vw, 40px); letter-spacing:1px; cursor:pointer; user-select:none; touch-action:manipulation;
+      transition: transform .06s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .big:active{ transform: translateY(1px) scale(.995); box-shadow: inset 0 0 60px rgba(8,247,254,.14), 0 6px 18px #0006; }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{appearance:none; border:1px solid #293a6b; background:#0c1433; color:var(--text);
+      padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer}
+    .btn:hover{background:#101a42}
+
+    footer{border-top:1px solid #1b2140}
+    a{color:var(--accent); text-decoration:none}
+
+    /* tiny click pulse */
+    .pulse{position:absolute; width:10px; height:10px; border-radius:50%;
+      background:radial-gradient(circle, rgba(8,247,254,.9), rgba(8,247,254,0)); pointer-events:none; animation:pulse .6s ease-out forwards}
+    @keyframes pulse{from{transform:scale(.2); opacity:.9} to{transform:scale(12); opacity:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="title">NEON TAP</div>
+        <div class="muted" style="font-size:.95rem">Generate energy. Upgrade later.</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2 style="margin:0 0 8px">Quantum Core</h2>
+      <p class="muted" style="margin-top:0">Tap to channel energy from the void. Autosaves locally.</p>
+
+      <div class="stats" role="group" aria-label="Stats">
+        <div class="stat"><span class="k" id="score">0</span><span class="l">Energy</span></div>
+        <div class="stat"><span class="k" id="best">0</span><span class="l">Best</span></div>
+        <div class="stat"><span class="k" id="taps">0</span><span class="l">Taps</span></div>
+      </div>
+
+      <button id="tap" class="big" aria-label="Tap to generate energy">TAP</button>
+
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="save">Save</button>
+        <button class="btn" id="load">Load</button>
+        <button class="btn" id="reset" title="Hard reset (clears your save)">Reset</button>
+        <a class="btn" href="#about">About</a>
+      </div>
+    </section>
+
+    <section id="about" class="panel" style="margin-top:16px">
+      <h3 style="margin:0 0 6px">About</h3>
+      <p class="muted">This is a stripped‑down sci‑fi reskin of the base clicker: <em>no upgrades, no auto‑generation</em> (yet). Perfect as a clean foundation for future mechanics.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap muted">© <span id="year"></span> Your Studio • v0.0.1</div>
+  </footer>
+
+  <script>
+    // --- Ultra-minimal state -------------------------------------------------
+    const SKEY = 'neon-tap-save';
+    const st = { score: 0, best: 0, taps: 0 };
+
+    const $ = id => document.getElementById(id);
+    const el = { score: $('score'), best: $('best'), taps: $('taps'), tap: $('tap'), save: $('save'), load: $('load'), reset: $('reset'), year: $('year') };
+
+    function fmt(n){ return n < 1000 ? n.toString() : new Intl.NumberFormat('en',{notation:'compact', maximumFractionDigits:1}).format(n); }
+    function render(){ el.score.textContent = fmt(st.score); el.best.textContent = fmt(st.best); el.taps.textContent = fmt(st.taps); }
+
+    // click pulse for a little juice
+    function pulse(x,y){
+      const p = document.createElement('span'); p.className='pulse'; p.style.left = x+'px'; p.style.top = y+'px';
+      document.body.appendChild(p); setTimeout(()=>p.remove(), 650);
+    }
+
+    el.tap.addEventListener('click', (ev) => {
+      st.score += 1; st.taps += 1; if (st.score > st.best) st.best = st.score; render();
+      const r = el.tap.getBoundingClientRect(); pulse(ev.clientX, ev.clientY);
+      // tiny haptic bump on supported phones
+      if (window.navigator?.vibrate) navigator.vibrate(8);
+    });
+
+    // Save / Load / Reset -----------------------------------------------------
+    function save(){ localStorage.setItem(SKEY, JSON.stringify(st)); }
+    function load(){ try{ const d = JSON.parse(localStorage.getItem(SKEY)||'null'); if(d){ st.score=d.score|0; st.best=d.best|0; st.taps=d.taps|0; } }catch{} render(); }
+    function hardReset(){ localStorage.removeItem(SKEY); location.reload(); }
+
+    el.save.addEventListener('click', ()=>{ save(); el.save.textContent='Saved ✔'; setTimeout(()=>el.save.textContent='Save', 900); });
+    el.load.addEventListener('click', ()=>{ load(); el.load.textContent='Loaded ✔'; setTimeout(()=>el.load.textContent='Load', 900); });
+    el.reset.addEventListener('click', ()=>{ if (confirm('This will clear your save. Continue?')) hardReset(); });
+
+    // init
+    el.year.textContent = new Date().getFullYear();
+    render(); load();
+  </script>
+</body>
+</html>
